@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "2.1.0",
+  "id": "62bf0cfd-fd38-5733-9e00-d2c4bf71820f",
+  "developer": {
+    "name": "Savant Labs, Inc.",
+    "websiteUrl": "https://savantlabs.io/",
+    "privacyUrl": "https://savantlabs.io/privacy/",
+    "termsOfUseUrl": "https://savantlabs.io/eula/"
+  },
+  "name": {
+    "short": "Savvy",
+    "full": "Savvy for Savant"
+  },
+  "description": {
+    "short": "Run close, provision, tax and audit work with autonomous workpaper agents.",
+    "full": "Savvy is Savant's AI copilot for finance. Use Savvy in Microsoft 365 Copilot to transform and run your finance processes. Savant's workpaper agents prepare the workpapers behind the close, the provision, tax compliance and the audit, the same way every period. Your team reviews the exceptions and signs off.\n\nRequirements: Savvy requires a Savant account for your organization, set up with the Savant team, and Microsoft 365 Copilot. The first time you use Savvy, you are asked to sign in to Savant. Savvy works only with the data and workflows in your Savant workspace.\n\nGet started: sign in at https://app.savantlabs.io/en/login\nNew to Savant? Talk to our team to set up your organization's account: https://savantlabs.io/book-a-demo/\nLearn more: https://savantlabs.io/\nHelp: https://help.savantlabs.io\nContact us: https://help.savantlabs.io/en/articles/9967033-contact-us"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#6453FF",
+  "agentSkills": [
+    {
+      "folder": "./skills/savvy"
+    }
+  ],
+  "agentConnectors": [
+    {
+      "id": "savvy-mcp",
+      "displayName": "Savant",
+      "description": "Remote MCP server for the Savant platform: search and fetch Savant entities, draft and edit workflows, register data sources, and run platform actions.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://savvy.savantlabs.io/mcp",
+          "mcpToolDescription": {
+            "file": "tools/savvy-tools.json"
+          },
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "NmQzNDI4ZDctYjZiZi00ODQ5LTk2YTktODVjNDU0NmRlMWRmIyM4MTFlNmJiOC04YWZiLTQ2MTYtOTgwYS01OGJkZDE0ZjJhOTE="
+          }
+        }
+      }
+    }
+  ]
+}

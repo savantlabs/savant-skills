@@ -24,9 +24,9 @@ Both surfaces pull from this repo's `main` branch and connect to the Savant prod
 
 ## Data handling
 
-- **Services contacted.** The plugin talks only to Savant: the MCP server at `savvy.savantlabs.io`, and the Savant app API (`app.savantlabs.io`). The bundled helper scripts use that API to import, save, preview, and inspect workflows.
+- **Services contacted.** The plugin talks only to Savant's MCP server at `savvy.savantlabs.io`.
 - **Data read.** Workflow definitions, and sample rows from your connected Savant systems, which may include personal data held in those systems.
-- **Data stored.** Workflows you create or edit are saved to your Savant workspace until you delete them. The helper scripts keep a session pairing file and preview output in your session temp directory.
+- **Data stored.** Workflows you create or edit are saved to your Savant workspace until you delete them. Nothing is written to your machine.
 - **Privacy.** See https://savantlabs.io/privacy-policy/.
 
 ## What's Included
@@ -35,13 +35,13 @@ Both surfaces pull from this repo's `main` branch and connect to the Savant prod
 
 The **Savvy** plugin lets you work with Savant in natural language:
 
-- **Answer questions** about Savant concepts (datasets, systems, folders, workspaces, tools, analyze mode)
-- **Build workflows** from a described process — plan it, create it live, and verify it
-- **Edit workflows** in the live app (create or modify steps)
-- **Inspect/export** existing workflows and explain how they work
-- **Finance reconciliation** — specialized skill for bank, credit card, GL-to-subledger, intercompany, and balance sheet account reconciliations
+- **Answer questions** about Savant and what's in your workspace (workflows, connections, data sources)
+- **Build workflows** from a described process — draft it together, review the plan, then create it in Savant after your confirmation
+- **Inspect and explain** existing workflows
 
-Use this whenever you mention Savant, paste a Savant flow URL (`https://app.savantlabs.io/en/app/flow/...`), have a workflow JSON file, or ask to build/design/create/import/edit/fix/inspect/debug/explain/export a data workflow or pipeline.
+Use this whenever you mention Savant, paste a Savant flow URL (`https://app.savantlabs.io/en/app/flow/...`), or ask to build, inspect, understand, or automate a data workflow or pipeline.
+
+All capabilities are served by Savant's hosted MCP server, so the plugin stays current automatically as Savant evolves — no plugin updates needed.
 
 ## Authentication
 
