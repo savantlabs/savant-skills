@@ -1,7 +1,7 @@
 {
   "name": "savvy",
-  "version": "1.1.4",
-  "description": "Savvy — turn a finance process described in plain language into an audit-ready workflow on Savant, built, documented and verified against your data.",
+  "version": "2.1.0",
+  "description": "Savvy — describe, build, and inspect Savant data workflows in natural language.",
   "author": {
     "name": "Savant"
   },
@@ -23,6 +23,8 @@
     "websiteURL": "https://www.savantlabs.io",
     "supportURL": "https://help.savantlabs.io/en/articles/9967033-contact-us",
     "privacyPolicyURL": "https://savantlabs.io/dpa",
-    "termsOfServiceURL": "https://savantlabs.io/eula"
+    "termsOfServiceURL": "https://savantlabs.io/eula",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/composer-icon.svg"
   }
 }

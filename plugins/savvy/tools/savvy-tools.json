@@ -1,0 +1,196 @@
+{
+  "tools": [
+    {
+      "name": "orient",
+      "description": "Returns the operating guide for this Savant server: how to discover entities (search/fetch, savant://{type}/{id}), the naming map to use when referring to Savant objects in your replies, how to reach Savant product knowledge corpora, how Composer builds workflows and the two rules that span that sequence, and what this server does not expose. Read it before your first search, Composer, or action call in a conversation — the guide is static, so once is enough. Two rules hold whether or not you read it: never correct the user's vocabulary, and quote user-authored names — workflows, steps, datasets, outputs — verbatim.",
+      "annotations": { "title": "Get Operating Guide", "readOnlyHint": true },
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "whereami",
+      "description": "Returns the caller's current workspace scope for this conversation — namespace, organization, and workspace, with the caller's role at each level. Present the organization and workspace by name (the namespace is fine to mention); never surface or refer to internal session or tab identifiers, or those concepts. The active workspace can change via switch-workspace and is independent per conversation; this reflects the current one.",
+      "annotations": { "title": "Show Current Workspace", "readOnlyHint": true },
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "whoami",
+      "description": "Returns the authenticated caller's identity: email, display name, OAuth client id, and token expiries. This is the caller's stable identity — the same across all their conversations; use whereami for the current workspace, which is per-conversation. refreshExpiresAt, when present, is the sign-in's true deadline (the access token renews silently until then); without it the access-token expiry is the deadline. A full re-authorization resets any switch-workspace override. Derived entirely from the access token.",
+      "annotations": { "title": "Show My Identity", "readOnlyHint": true },
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "locate",
+      "description": "Resolve which workspace owns a Savant entity that is NOT in your current workspace, so you can switch there and read it. Pass an id in the same form search returns and fetch accepts — a savant:// URI (e.g. savant://workflow/abc123) or the {type}/{id} shorthand (e.g. workflow/abc123). Returns the owning namespace plus its organization and workspace; pass the namespace to switch-workspace, then fetch the entity in scope. For entities already in your current workspace, use search/fetch instead.",
+      "annotations": { "title": "Locate Entity's Workspace", "readOnlyHint": true },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "Entity URI or {type}/{id} shorthand" }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search Savant entities (workflows, folders, sources, connections, ...) in the current workspace scope. Empty query lists everything in each type's default ordering. Returns one page of ranked results with savant:// URIs that can be passed to fetch. Optional per-type filters narrow within a type — see the filters parameter.",
+      "annotations": { "title": "Search Savant", "readOnlyHint": true },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Natural-language search term; empty lists all" },
+          "types": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Restrict to these entity type tokens (e.g. workflow)"
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "Optional entity-specific filters as string values; a type ignores keys it does not support. Supported keys: \"folderId\" (connection, source, workflow) — A folder id, or \"home\" for entities not in any folder. Exact match.; \"connector\" (connection, source) — A connector type, case-insensitive (e.g. \"snowflake\").; \"corpus\" (knowledge) — Restrict knowledge search to one corpus by name; required when using any corpus-specific filter key."
+          },
+          "limit": { "type": "integer", "default": 20, "description": "Maximum results for this page (default 20, max 100)" },
+          "cursor": { "type": "string", "description": "Continuation token from the previous page" }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "Fetch the full detail of one Savant entity by id — either a savant:// URI returned by search (e.g. savant://workflow/abc123) or the {type}/{id} shorthand (e.g. workflow/abc123).",
+      "annotations": { "title": "Fetch Entity Detail", "readOnlyHint": true },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "Entity URI or {type}/{id} shorthand" }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "describe-entities",
+      "description": "Describe the Savant entity types available through search and fetch — what each type is and how the types relate to each other. Call once for orientation before exploring.",
+      "annotations": { "title": "Describe Entity Types", "readOnlyHint": true },
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "draft-workflow",
+      "description": "Drafts a Savant workflow from a stated intent. Distills the goal (plus optional constraints and savant://source/{id} references) into a structured draft of ordered steps and saves it as a draft you can refine. Returns the draft's savant://agent-artifact/draft/{id} URI and any open questions to resolve. Iterate with revise-draft; when ready, call materialize-draft then confirm-action to create the workflow. To EDIT an existing workflow instead, pass its savant://workflow/{id} as base_workflow_id: the draft is seeded from that workflow's current steps and confirming updates it in place rather than creating a new one. When editing, fetch savant://workflow/{id} first and reference its concrete step ids in your intent so the edit anchors to real steps. A draft is not yet a runnable workflow.",
+      "annotations": { "title": "Draft Workflow", "readOnlyHint": false, "destructiveHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intent": { "type": "string", "description": "What the workflow should accomplish, in plain language — the user's goal." },
+          "constraints": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional stated constraints or preferences, each a short phrase. The server cannot see your conversation, so quote every constraint the user stated here or it is lost."
+          },
+          "sources": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional savant://source/{id} URIs (from search or create-source) the workflow should read."
+          },
+          "base_workflow_id": { "type": "string", "description": "Optional. To EDIT an existing workflow instead of creating a new one, pass its savant://workflow/{id} URI (or id). The draft binds to that workflow, is seeded from its current steps, and materialize-draft → confirm-action will update it in place. Omit to create a brand-new workflow." }
+        },
+        "required": ["intent"]
+      }
+    },
+    {
+      "name": "revise-draft",
+      "description": "Revises an existing workflow draft from your feedback. Re-drafts the steps to reflect the requested changes and saves the result as a new revision. Pass the savant://agent-artifact/draft/{id} URI (or id) from draft-workflow and what to change; when editing an existing workflow, pass savant://source/{id} URIs in sources to add or re-point source steps. Batch every change you have into ONE revise call rather than one call per edit; anchor each edit to a concrete step id in feedback; and when passing sources, name each one next to the step or change it belongs to. Returns the updated draft envelope and any remaining open questions. When the draft looks right, call materialize-draft then confirm-action.",
+      "annotations": { "title": "Revise Draft", "readOnlyHint": false, "destructiveHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "draftId": { "type": "string", "description": "The savant://agent-artifact/draft/{id} URI (or id) of the draft to revise." },
+          "feedback": { "type": "string", "description": "What to change — your revision instructions." },
+          "sources": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional savant://source/{id} URIs (from search or create-source) to add or re-point source steps to when editing an existing workflow. This list REPLACES the draft's persisted source allowlist when non-empty: omit it to keep the prior allowlist, or pass a different set to overwrite it (it is not merged)."
+          }
+        },
+        "required": ["draftId", "feedback"]
+      }
+    },
+    {
+      "name": "materialize-draft",
+      "description": "Stages a workflow from a draft and returns a preview to confirm — it does NOT create the workflow and does NOT trigger any approval prompt or UI (none will appear). Wires the draft's steps into a full graph, stashes it, and returns an actionId, a payloadHash, and a compact preview. Show the preview to the user; when editing, check source_bindings and unbound_sources in the result and reconcile any mismatch (a wrong or unused source) before confirming. Once they confirm in the conversation, call confirm-action with this actionId and payloadHash to create the workflow — the user's reply is the only approval, so don't wait for an external one. Re-running materialize-draft only rebuilds and replaces the pending action; after the user agrees, call confirm-action (not materialize-draft again).",
+      "annotations": { "title": "Stage Workflow Preview", "readOnlyHint": false, "destructiveHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "draftId": { "type": "string", "description": "The savant://agent-artifact/draft/{id} URI (or id) to materialize into a blueprint." }
+        },
+        "required": ["draftId"]
+      }
+    },
+    {
+      "name": "create-source",
+      "description": "Registers a new Savant data source and returns its savant://source/{id} URI, which you can pass to draft-workflow. Two modes: (1) inline — pass `data` as CSV text (first row is the header; schema inferred), created and usable immediately; or (2) transfer — pass `transferId` from a completed create-upload file transfer (for a large CSV or an Excel file), and the source is created from that uploaded file and becomes usable automatically once first read. Provide exactly one of `data` or `transferId`. Private by default (only you can use it) — pass private=false for a shared workspace dataset.",
+      "annotations": { "title": "Create Data Source", "readOnlyHint": false, "destructiveHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "A name for the new source." },
+          "data": { "type": "string", "description": "Inline source data as CSV text (the first row is the header). Omit when creating from a `transferId`." },
+          "transferId": { "type": "string", "description": "The transferId from a completed file upload (create-upload flow): the source is created from that already-uploaded file. Provide instead of `data`." },
+          "delimiter": { "type": "string", "description": "Optional single-character column delimiter for CSV (defaults to comma)." },
+          "private": { "type": "boolean", "description": "If true (default) only you can use this source; if false it is a shared workspace dataset." }
+        },
+        "required": ["name"]
+      }
+    },
+    {
+      "name": "create-upload",
+      "description": "Creates a one-time slot for transferring a local file into your current Savant workspace. Returns transferId, uploadUrl (a direct PUT endpoint), and uploadPageUrl (a browser upload page). To get the file in: (1) PREFERRED — if you can run a shell or make an HTTP request, upload the bytes directly: `curl -X PUT --upload-file <file> \"<uploadUrl>\"` (no credential needed — the URL is the capability). (2) IF YOU CANNOT upload directly (no shell / code execution, or a restrictive network policy), do not give up — hand it to the user: tell them the file's full local path (or a link/command to open its containing folder) so they can find it, then give them uploadPageUrl to open in a browser and upload the file there. Both URLs are single-use and expire shortly. Once the upload completes (either way), reference transferId (e.g. pass it to create-source) to use the file. Transient transfer, not a saved dataset.",
+      "annotations": { "title": "Create File Upload Slot", "readOnlyHint": false, "destructiveHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": { "type": "string", "description": "The file's name with extension (e.g. orders.csv)." }
+        },
+        "required": ["filename"]
+      }
+    },
+    {
+      "name": "confirm-action",
+      "description": "Creates or updates the workflow from a staged materialize-draft action — this is the step that completes the action, and the user agreeing in the conversation is the only consent required (there is no separate approval channel or UI). Call it once the user has confirmed the preview. Pass the actionId and payloadHash returned by materialize-draft — they bind this confirm to the exact blueprint you previewed. Creates a new workflow, or updates the base workflow in place when the draft was editing one, and returns its id and URL. Only if this returns an expired/replaced error should you re-run materialize-draft to get a fresh action — never re-run it to obtain or refresh approval.",
+      "annotations": { "title": "Confirm Staged Action", "readOnlyHint": false, "destructiveHint": true },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actionId": { "type": "string", "description": "The actionId returned by materialize-draft." },
+          "payloadHash": { "type": "string", "description": "The payloadHash returned by materialize-draft (confirms the exact previewed blueprint)." }
+        },
+        "required": ["actionId", "payloadHash"]
+      }
+    },
+    {
+      "name": "take-action",
+      "description": "Runs a platform action you supply parameters for. Discover the available action_type values and their parameter schemas via the 'action' entity type (search/fetch). Pass action_type plus context_data (a JSON object matching that action's parameter schema). If the action executes immediately it returns the created entity's id and URL; pass an idempotency_key so a retry does not run it twice. If the action needs the user's confirmation, this does NOT run it — it returns a pending_action with an actionId and payloadHash; call confirm-action with those once the user has agreed. Never call this to obtain approval — a returned pending_action already IS the proposal.",
+      "annotations": { "title": "Run Platform Action", "readOnlyHint": false, "destructiveHint": true },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action_type": { "type": "string", "description": "The catalog action_type to run (e.g. create_graph, create_source)." },
+          "context_data": { "type": "object", "description": "The action's parameters as a JSON object, matching its parameter schema." },
+          "idempotency_key": { "type": "string", "description": "Optional client-supplied key so a retry of an immediate action does not run it twice." }
+        },
+        "required": ["action_type", "context_data"]
+      }
+    },
+    {
+      "name": "switch-workspace",
+      "description": "Switches this session to a different workspace or organization. Pass the target namespace (shown on workspace/organization search results and fetch payloads, on whereami for the current scope, or from locate for an entity in another workspace) — or the savant://workspace/{id} URI straight from a search hit. Subsequent calls (search, fetch, whereami, get-api-credentials) operate in the new workspace. The switch persists for the session's life; a full re-authorization resets to the bootstrap namespace. You can only switch to workspaces/organizations you have access to.",
+      "annotations": { "title": "Switch Workspace", "readOnlyHint": false, "destructiveHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "namespace": { "type": "string", "description": "Target workspace or organization namespace, or a savant://workspace/{id} URI from a search hit" }
+        },
+        "required": ["namespace"]
+      }
+    }
+  ]
+}
